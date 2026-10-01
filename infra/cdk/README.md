@@ -37,3 +37,19 @@ npx cdk deploy \
 - SES sender identity must be verified.
 - If SES is in sandbox, verify the recipient or request production access.
 - The Lambda uses `backend/contact-ses` code. Make sure that folder contains `node_modules` before deploying.
+
+## Inbound mailbox (`contact@`)
+
+Inbound receive/forward for `contact@maxkantorportfolio.com` is deployed outside this stack
+(SES receipt rule + S3 + Lambda), matching other domains in the account.
+
+See `docs/contact-email-setup.md`.
+
+Recommended deploy parameters for the contact form sender:
+
+```bash
+npx cdk deploy \
+  --parameters SesFromEmail=contact@maxkantorportfolio.com \
+  --parameters SesToEmail=mykantor@bellsouth.net \
+  --parameters AllowedOrigins=https://maxkantorportfolio.com,https://www.maxkantorportfolio.com,http://localhost:5173
+```

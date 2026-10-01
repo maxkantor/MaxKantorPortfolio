@@ -235,7 +235,7 @@ const Contact = ({ initialInterest = '', initialBudget = '', isConsultingView = 
 
   const copyEmail = async () => {
     try {
-      await navigator.clipboard.writeText('mykantor@bellsouth.net');
+      await navigator.clipboard.writeText('contact@maxkantorportfolio.com');
       const originalText = status.message;
       setStatus({ state: 'success', message: 'Email copied to clipboard!' });
       setTimeout(() => {
@@ -364,11 +364,11 @@ const Contact = ({ initialInterest = '', initialBudget = '', isConsultingView = 
                 <div className="contact-info__item">
                   <span className="contact-info__label">Email</span>
                   <a
-                    href="mailto:mykantor@bellsouth.net"
+                    href="mailto:contact@maxkantorportfolio.com"
                     className="contact-info__link"
-                    aria-label="Send email to mykantor@bellsouth.net"
+                    aria-label="Send email to contact@maxkantorportfolio.com"
                   >
-                    mykantor@bellsouth.net
+                    contact@maxkantorportfolio.com
                   </a>
                 </div>
                 <div className="contact-info__item">
@@ -399,7 +399,7 @@ const Contact = ({ initialInterest = '', initialBudget = '', isConsultingView = 
 
               <div className="contact-actions">
                 <a
-                  href="mailto:mykantor@bellsouth.net"
+                  href="mailto:contact@maxkantorportfolio.com"
                   className="btn btn--secondary btn--sm"
                   aria-label="Open email client"
                 >
@@ -722,7 +722,7 @@ const Contact = ({ initialInterest = '', initialBudget = '', isConsultingView = 
                   )}
                   <span>{status.message}</span>
                   {status.state === 'error' && (
-                    <a href="mailto:mykantor@bellsouth.net" className="contact-form__status-link">
+                    <a href="mailto:contact@maxkantorportfolio.com" className="contact-form__status-link">
                       Email me directly →
                     </a>
                   )}

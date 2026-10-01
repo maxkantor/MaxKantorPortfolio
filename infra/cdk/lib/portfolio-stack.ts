@@ -12,7 +12,7 @@ export class PortfolioStack extends cdk.Stack {
     const fromEmail = new cdk.CfnParameter(this, 'SesFromEmail', {
       type: 'String',
       description: 'Verified SES sender email address.',
-      default: '',
+      default: 'contact@maxkantorportfolio.com',
     });
 
     const toEmail = new cdk.CfnParameter(this, 'SesToEmail', {

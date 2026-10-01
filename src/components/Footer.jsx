@@ -46,7 +46,7 @@ const Footer = () => {
           <span className="footer__dot" aria-hidden="true">
             •
           </span>
-          <a className="footer__link" href="mailto:mykantor@bellsouth.net">
+          <a className="footer__link" href="mailto:contact@maxkantorportfolio.com">
             Email
           </a>
         </nav>
