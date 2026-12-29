@@ -1,68 +1,41 @@
-# contact@maxkantorportfolio.com setup
+# contact@maxkantorportfolio.com
 
-## Recommendation (implemented)
+## How mail works
 
-**Amazon SES inbound + Lambda forward** — effectively free for personal volume, and matches infrastructure already used on your other domains.
+- Public address: `contact@maxkantorportfolio.com`
+- From / forward settings live in SSM, not source code:
+  - `/maxkantorportfolio/email/from`
+  - `/maxkantorportfolio/email/forward-to`
+  - `/maxkantorportfolio/email/source-name`
+- Inbound mail and contact-form submissions are forwarded to every address in `forward-to`
+  (`mykantor@bellsouth.net` and `maximkantor@gmail.com`).
+- Copies are also stored for the private inbox.
 
-| Option | Receive | Reply as contact@ | Cost | Notes |
-|---|---|---|---|---|
-| **SES + Lambda forward (chosen)** | Yes → `mykantor@bellsouth.net` | Yes via Gmail/Thunderbird + SES SMTP | ~$0 (pennies at scale) | Domain already verified; MX on Route 53 |
-| Cloudflare Email Routing | Yes | Needs separate SMTP | Free | Requires moving DNS to Cloudflare |
-| Google Workspace / WorkMail | Full mailbox | Native | Paid | Not free |
-| ImprovMX free | Yes | Limited / paid to send | Free inbound | Extra vendor; weaker fit with AWS DNS |
+## Best way to send and reply as contact@
 
-## What was deployed
+Use the private portfolio CRM:
 
-1. **MX** `maxkantorportfolio.com` → `10 inbound-smtp.us-east-1.amazonaws.com`
-2. **SES receipt rule** `maxkantorportfolio-contact-inbound` on rule set `INBOUND_MAIL`
-3. **S3** `maxkantorportfolio-inbound-mail-718522948657` (prefix `contact/`, 30-day expiry)
-4. **Lambda** `maxkantorportfolio-forward-contact` forwards to `mykantor@bellsouth.net` with **Reply-To = original sender**
-5. **SMTP IAM user** `ses-smtp-contact-maxkantorportfolio` for sending/replying as `contact@`
-6. Site mailto links updated to `contact@maxkantorportfolio.com`
-7. Contact form notifications now send **from** `contact@maxkantorportfolio.com`
+`https://maxkantorportfolio.com/admin/login`
 
-SMTP credentials are saved locally (gitignored):
+1. Sign in with SSM `/maxkantorportfolio/admin/email` and `/maxkantorportfolio/admin/password`.
+2. Review contacts and the activity feed.
+3. Open a contact thread and reply. The recipient sees `From: Max Kantor <contact@maxkantorportfolio.com>`.
+4. Use **New email** to start a conversation from `contact@`.
 
-`.local/ses-smtp-contact-credentials.txt`
+This is the recommended path. BellSouth/Outlook cannot send as the custom domain, and Gmail Send mail as is optional only.
 
-## Receive (works automatically)
+Personal inboxes still receive forwarded copies, so nothing is missed if the inbox page is closed.
 
-Anyone emails `contact@maxkantorportfolio.com` → SES stores in S3 → Lambda forwards to BellSouth.
+## Change forwarding later
 
-Hitting **Reply** in BellSouth responds to the **original sender** (Reply-To is set).
+Update the SSM parameter, no code deploy required:
 
-## Reply / send as contact@ (one-time Gmail setup)
+```text
+/maxkantorportfolio/email/forward-to = mykantor@bellsouth.net,maximkantor@gmail.com
+```
 
-BellSouth webmail cannot easily SMTP-send as `contact@`. Use Gmail (or Thunderbird):
+## Notes
 
-1. Open Gmail → **Settings** → **See all settings** → **Accounts**
-2. **Send mail as** → **Add another email address**
-3. Name: `Max Kantor`
-4. Email: `contact@maxkantorportfolio.com`
-5. Uncheck treat as alias if you prefer (optional)
-6. SMTP settings from `.local/ses-smtp-contact-credentials.txt`:
-   - Server: `email-smtp.us-east-1.amazonaws.com`
-   - Port: `587`
-   - Username / Password: from that file
-   - TLS: Yes
-7. Verify the code Gmail sends (it will arrive via the new forwarder)
-
-After that, choose `contact@maxkantorportfolio.com` when composing or replying.
-
-### Thunderbird alternative
-
-Add an outgoing SMTP server with the same SES SMTP settings and set the identity From address to `contact@maxkantorportfolio.com`.
-
-## Test checklist
-
-1. Wait ~5 minutes for MX propagation
-2. Send a test message to `contact@maxkantorportfolio.com` from an external inbox
-3. Confirm it arrives at `mykantor@bellsouth.net` with subject prefix `[contact@]`
-4. Reply once (should go to original sender)
-5. Complete Gmail Send mail as, then send a test **from** `contact@`
-
-## Ops notes
-
-- Code: `backend/inbound-contact/lambda_function.py`
-- Do not commit `.local/` credentials
-- Rotate SMTP keys in IAM if leaked: user `ses-smtp-contact-maxkantorportfolio`
+- SES receipt rule TLS is Optional so Yahoo/BellSouth can deliver to `contact@`.
+- Do not commit admin passwords or SMTP secrets.
+- Lambda reads SSM at runtime and caches values for about one minute.

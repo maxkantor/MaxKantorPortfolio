@@ -1,6 +1,8 @@
 import json
 import os
+import uuid
 import urllib.parse
+from datetime import datetime, timezone
 from email import policy
 from email.parser import BytesParser
 from email.utils import parseaddr
@@ -9,9 +11,34 @@ import boto3
 
 ses = boto3.client("ses")
 s3 = boto3.client("s3")
+ssm = boto3.client("ssm")
+dynamodb = boto3.resource("dynamodb")
 
-FORWARD_TO_EMAIL = os.environ.get("FORWARD_TO_EMAIL", "mykantor@bellsouth.net")
-CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "contact@maxkantorportfolio.com")
+SSM_FROM = "/maxkantorportfolio/email/from"
+SSM_FORWARD = "/maxkantorportfolio/email/forward-to"
+SSM_SOURCE_NAME = "/maxkantorportfolio/email/source-name"
+TABLE_NAME = os.environ.get("MESSAGES_TABLE", "maxkantorportfolio-contact")
+
+
+def _load_config():
+    response = ssm.get_parameters(
+        Names=[SSM_FROM, SSM_FORWARD, SSM_SOURCE_NAME],
+        WithDecryption=True,
+    )
+    values = {item["Name"]: item["Value"] for item in response.get("Parameters", [])}
+    from_email = values.get(SSM_FROM) or os.environ.get(
+        "CONTACT_EMAIL", "contact@maxkantorportfolio.com"
+    )
+    forward_raw = values.get(SSM_FORWARD) or os.environ.get(
+        "FORWARD_TO_EMAIL", "mykantor@bellsouth.net,maximkantor@gmail.com"
+    )
+    forward_to = [
+        item.strip()
+        for item in forward_raw.replace(";", ",").split(",")
+        if item.strip()
+    ]
+    source_name = values.get(SSM_SOURCE_NAME) or "Max Kantor"
+    return from_email, forward_to, source_name
 
 
 def _extract_bodies(msg):
@@ -47,6 +74,9 @@ def _extract_bodies(msg):
 
 
 def lambda_handler(event, context):
+    contact_email, forward_to, source_name = _load_config()
+    table = dynamodb.Table(TABLE_NAME)
+
     for record in event["Records"]:
         bucket = record["s3"]["bucket"]["name"]
         key = urllib.parse.unquote_plus(record["s3"]["object"]["key"])
@@ -58,12 +88,33 @@ def lambda_handler(event, context):
 
             subject = msg.get("Subject", "No Subject")
             from_addr = msg.get("From", "Unknown")
-            to_addr = msg.get("To", CONTACT_EMAIL)
-            _, reply_email = parseaddr(from_addr)
+            to_addr = msg.get("To", contact_email)
+            from_name, reply_email = parseaddr(from_addr)
 
             text_body, html_body = _extract_bodies(msg)
             if not text_body and html_body:
-                text_body = "HTML message received. Open the HTML version below if available."
+                text_body = "HTML message received. Open the HTML version in the portfolio inbox."
+
+            message_id = str(uuid.uuid4())
+            created_at = datetime.now(timezone.utc).isoformat()
+            table.put_item(
+                Item={
+                    "id": message_id,
+                    "createdAt": created_at,
+                    "direction": "inbound",
+                    "source": "email",
+                    "status": "new",
+                    "fromName": from_name or "",
+                    "fromEmail": reply_email or from_addr,
+                    "toEmail": contact_email,
+                    "replyTo": reply_email or "",
+                    "subject": subject,
+                    "textBody": text_body or "",
+                    "htmlBody": html_body or "",
+                    "threadId": (reply_email or from_addr).lower(),
+                    "s3Key": key,
+                }
+            )
 
             forwarded_subject = f"[contact@] {subject}"
             forwarded_text = (
@@ -76,9 +127,7 @@ def lambda_handler(event, context):
                 f"{text_body}\n"
                 f"\n"
                 f"---\n"
-                f"Reply to this email to respond to the original sender.\n"
-                f"To send as {CONTACT_EMAIL}, use Gmail Send mail as + SES SMTP "
-                f"(see docs/contact-email-setup.md).\n"
+                f"Reply as {contact_email} from https://maxkantorportfolio.com/admin/login\n"
             )
 
             message = {
@@ -93,21 +142,22 @@ def lambda_handler(event, context):
                         f"<strong>Original To:</strong> {to_addr}<br>"
                         f"<strong>Original Subject:</strong> {subject}</p>"
                         f"<hr>{html_body}"
-                        f"<hr><p>Reply to this email to respond to the original sender.</p>"
+                        f"<hr><p>Reply as {contact_email} from "
+                        f"<a href=\"https://maxkantorportfolio.com/admin/login\">the portfolio CRM</a>.</p>"
                     ),
                     "Charset": "UTF-8",
                 }
 
             send_kwargs = {
-                "Source": CONTACT_EMAIL,
-                "Destination": {"ToAddresses": [FORWARD_TO_EMAIL]},
+                "Source": f"{source_name} <{contact_email}>",
+                "Destination": {"ToAddresses": forward_to},
                 "Message": message,
             }
             if reply_email:
                 send_kwargs["ReplyToAddresses"] = [reply_email]
 
             ses.send_email(**send_kwargs)
-            print(f"Forwarded {key} from {from_addr} to {FORWARD_TO_EMAIL}")
+            print(f"Forwarded {key} from {from_addr} to {', '.join(forward_to)}")
         except Exception as exc:
             print(f"Error processing email {key}: {exc}")
             raise

@@ -8,12 +8,14 @@ import Experience from './components/Experience.jsx';
 import Projects from './components/Projects.jsx';
 import Skills from './components/Skills.jsx';
 import Contact from './components/Contact.jsx';
+import AdminCrm from './components/AdminCrm.jsx';
 import Footer from './components/Footer.jsx';
 import PremiumBackground from './components/PremiumBackground.jsx';
 import { RouterProvider, useRouter } from './utils/router.jsx';
 
 const AppContent = () => {
   const { route } = useRouter();
+  const isAdmin = route === 'admin' || route === 'admin-login';
 
   return (
     <>
@@ -21,9 +23,13 @@ const AppContent = () => {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <Navbar />
+      {!isAdmin && <Navbar />}
       <main id="main">
-        {route === 'consulting' ? (
+        {route === 'admin-login' ? (
+          <AdminCrm view="login" />
+        ) : route === 'admin' ? (
+          <AdminCrm view="dashboard" />
+        ) : route === 'consulting' ? (
           <ConsultingPage />
         ) : (
           <>
@@ -38,7 +44,7 @@ const AppContent = () => {
           </>
         )}
       </main>
-      <Footer />
+      {!isAdmin && <Footer />}
     </>
   );
 };

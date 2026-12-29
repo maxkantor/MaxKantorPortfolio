@@ -17,6 +17,14 @@ const getRouteFromLocation = () => {
     return 'consulting';
   }
 
+  if (pathname === '/admin/login') {
+    return 'admin-login';
+  }
+
+  if (pathname === '/admin' || pathname === '/admin/dashboard') {
+    return 'admin';
+  }
+
   return 'home';
 };
 
@@ -26,7 +34,19 @@ export const RouterProvider = ({ children }) => {
   const updateMeta = useCallback((currentRoute) => {
     if (typeof document === 'undefined') return;
 
-    if (currentRoute === 'consulting') {
+    if (currentRoute === 'admin-login') {
+      document.title = 'CRM Login | Max Kantor';
+      const robots = document.querySelector('meta[name="robots"]');
+      if (robots) {
+        robots.setAttribute('content', 'noindex,nofollow');
+      }
+    } else if (currentRoute === 'admin') {
+      document.title = 'Portfolio CRM | Max Kantor';
+      const robots = document.querySelector('meta[name="robots"]');
+      if (robots) {
+        robots.setAttribute('content', 'noindex,nofollow');
+      }
+    } else if (currentRoute === 'consulting') {
       document.title = 'AI & Technology Consulting | Max Kantor';
       const metaDesc = document.querySelector('meta[name="description"]');
       if (metaDesc) {
@@ -64,7 +84,15 @@ export const RouterProvider = ({ children }) => {
       window.history.pushState({}, '', url);
     }
 
-    const newRoute = cleanPath.toLowerCase().replace(/\/$/, '') === '/consulting' ? 'consulting' : 'home';
+    const normalizedPath = cleanPath.toLowerCase().replace(/\/$/, '') || '/';
+    const newRoute =
+      normalizedPath === '/consulting'
+        ? 'consulting'
+        : normalizedPath === '/admin/login'
+          ? 'admin-login'
+          : normalizedPath === '/admin' || normalizedPath === '/admin/dashboard'
+            ? 'admin'
+            : 'home';
     setRoute(newRoute);
     updateMeta(newRoute);
 
@@ -107,7 +135,14 @@ export const RouterProvider = ({ children }) => {
 
   const value = {
     route,
-    path: route === 'consulting' ? '/consulting' : '/',
+    path:
+      route === 'consulting'
+        ? '/consulting'
+        : route === 'admin-login'
+          ? '/admin/login'
+          : route === 'admin'
+            ? '/admin'
+            : '/',
     navigate,
   };
 

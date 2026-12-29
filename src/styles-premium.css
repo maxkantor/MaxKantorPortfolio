@@ -1177,3 +1177,331 @@ main,
   }
 }
 
+/* ─── Private portfolio inbox ─── */
+.admin-inbox {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding-top: 2rem;
+}
+
+.admin-inbox__login,
+.admin-inbox__compose,
+.admin-inbox__list,
+.admin-inbox__detail {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+
+.admin-inbox__login {
+  max-width: 420px;
+  margin: 3rem auto;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.admin-inbox__login form,
+.admin-inbox__compose,
+.admin-inbox__detail form {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.admin-inbox__eyebrow {
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.admin-inbox__header,
+.admin-inbox__header-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.admin-inbox__header {
+  margin-bottom: 1.25rem;
+}
+
+.admin-inbox input,
+.admin-inbox textarea {
+  width: 100%;
+  background: #0d121b;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 0.85rem;
+  font: inherit;
+}
+
+.admin-inbox__layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 340px) 1fr;
+  gap: 1rem;
+}
+
+.admin-inbox__list {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  max-height: 70vh;
+  overflow: auto;
+}
+
+.admin-inbox__item {
+  display: grid;
+  gap: 0.2rem;
+  text-align: left;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 0.7rem;
+  cursor: pointer;
+}
+
+.admin-inbox__item.is-active,
+.admin-inbox__item:hover {
+  border-color: rgba(79, 209, 255, 0.35);
+  background: rgba(79, 209, 255, 0.06);
+}
+
+.admin-inbox__item-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.admin-inbox__item small,
+.admin-inbox__item em {
+  color: var(--muted);
+  font-style: normal;
+}
+
+.admin-inbox__body {
+  white-space: pre-wrap;
+  font: inherit;
+  color: var(--muted);
+  margin: 1rem 0;
+}
+
+.admin-inbox__error {
+  color: #fca5a5;
+}
+
+.admin-inbox__status {
+  color: var(--accent);
+}
+
+@media (max-width: 900px) {
+  .admin-inbox__layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ─── Portfolio CRM ─── */
+.crm-shell {
+  min-height: 100vh;
+  padding: 1.5rem;
+  color: var(--text);
+}
+
+.crm-login,
+.crm-header,
+.crm-panel,
+.crm-metrics article {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.crm-login {
+  max-width: 440px;
+  margin: 8vh auto 0;
+  padding: 1.5rem;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.crm-login form,
+.crm-panel form {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.crm-login input,
+.crm-panel input,
+.crm-panel textarea {
+  width: 100%;
+  background: #0d121b;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 0.85rem;
+  font: inherit;
+}
+
+.crm-eyebrow {
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.crm-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.crm-header h1,
+.crm-login h1,
+.crm-panel h2 {
+  margin: 0.15rem 0;
+}
+
+.crm-header p,
+.crm-login p,
+.crm-muted {
+  color: var(--muted);
+}
+
+.crm-header__actions,
+.crm-tabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.crm-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.crm-metrics article {
+  padding: 0.9rem 1rem;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.crm-metrics strong {
+  font-size: 1.4rem;
+}
+
+.crm-metrics span,
+.crm-contact small,
+.crm-activity small,
+.crm-thread header span {
+  color: var(--muted);
+}
+
+.crm-tabs {
+  margin-bottom: 1rem;
+}
+
+.crm-tabs button,
+.crm-contact,
+.crm-activity__item {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.65rem 0.8rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.crm-tabs button.is-active,
+.crm-contact.is-active,
+.crm-contact:hover,
+.crm-activity__item:hover {
+  border-color: rgba(79, 209, 255, 0.4);
+  background: rgba(79, 209, 255, 0.08);
+}
+
+.crm-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) 1fr;
+  gap: 1rem;
+}
+
+.crm-panel {
+  padding: 1rem;
+}
+
+.crm-list,
+.crm-activity,
+.crm-thread {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.crm-contact,
+.crm-activity__item {
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+}
+
+.crm-contact__top,
+.crm-thread__item header {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.crm-contact em {
+  color: var(--accent);
+  font-style: normal;
+  font-size: 0.78rem;
+}
+
+.crm-thread__item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.8rem;
+}
+
+.crm-thread__item.is-outbound {
+  border-color: rgba(79, 209, 255, 0.28);
+}
+
+.crm-thread__subject {
+  color: var(--muted);
+  margin: 0.35rem 0;
+}
+
+.crm-thread pre {
+  white-space: pre-wrap;
+  font: inherit;
+  margin: 0;
+}
+
+.crm-error {
+  color: #fca5a5;
+}
+
+.crm-status {
+  color: var(--accent);
+}
+
+@media (max-width: 900px) {
+  .crm-metrics,
+  .crm-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
